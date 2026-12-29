@@ -1,0 +1,30 @@
+# Folders and files of the project, and the coordinate systems. All paths start at the main
+# folder of the project.
+
+data:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+
+inputs:
+  # Terrain (DGM1, 1 m, m NHN), one subfolder per state (SH, NI, MV, HH, HB). See dem_sources.yml.
+  dem_tiles: data/raw/dem
+  dem: data/interim/dem/dgm1_mosaic.vrt
+  # Tide gauges: as downloaded, and with today's water level in m NHN.
+  tide_gauges_raw: data/raw/tide_gauges
+  tide_gauges: data/interim/tide_gauges/base_levels.gpkg
+  ar6_projections: data/raw/sealevel/ar6
+  coastline: data/raw/coastline/coastline.gpkg
+  osm_extract: data/raw/osm/nordwest-latest.osm.pbf
+  study_area: data/raw/study_area/aoi.gpkg
+  # Census 2022: inhabitants per 100 m cell
+  population: data/raw/population/Zensus2022_Bevoelkerungszahl.zip
+
+outputs:
+  geodata: outputs
+  figures: outputs/figures
+  tables: outputs/tables
+
+crs:
+  analysis: "EPSG:25832"    # ETRS89 / UTM 32N
+  web: "EPSG:3857"

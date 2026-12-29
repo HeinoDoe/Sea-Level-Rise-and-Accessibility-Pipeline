@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northern Germany High Tide Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="viewer.css">
+<link rel="icon" href="hcu-logo.png">
+</head>
+<body>
+<div id="map" data-i18n-aria="map"></div>
+
+<button id="panel-toggle" class="panel-toggle" type="button" aria-controls="panel" aria-expanded="true" data-i18n="parameters">Parameters</button>
+
+<aside id="panel" class="panel" data-i18n-aria="mapParameters">
+ <!-- Two columns: scenario, defences and flooding on the left, all other layers on the right. -->
+ <div class="col col-a">
+  <header class="brand">
+    <img src="hcu-logo.png" alt="HCU Hamburg" width="64" height="26">
+    <div class="brand-text">
+      <div class="brand-title" data-i18n="title">High Tide Atlas</div>
+      <div class="brand-sub" id="brand-sub">Northern Germany</div>
+    </div>
+    <div class="lang" id="ctl-lang" role="radiogroup" data-i18n-aria="language">
+      <button type="button" role="radio" data-lang="en" lang="en" title="English">EN</button>
+      <button type="button" role="radio" data-lang="de" lang="de" title="Deutsch">DE</button>
+    </div>
+    <button type="button" class="panel-close" id="panel-close" data-i18n-aria="closePanel" data-i18n-title="closePanel">&times;</button>
+  </header>
+
+  <fieldset class="group">
+    <legend class="legend-row"><span data-i18n="scenario">Scenario</span>
+      <button type="button" class="info-btn" id="scenario-info-btn" aria-expanded="false"
+              aria-controls="scenario-info" data-i18n-aria="scenarioInfo">i</button>
+    </legend>
+    <div class="info" id="scenario-info" hidden>
+      <div class="info-title" data-i18n="scenarioInfoTitle">IPCC AR6 scenarios</div>
+      <dl id="scenario-info-list"></dl>
+    </div>
+    <div class="list" id="ctl-scenario"></div>
+  </fieldset>
+
+  <div class="pair">
+    <fieldset class="group">
+      <legend data-i18n="year">Year</legend>
+      <div class="seg" id="ctl-year"></div>
+    </fieldset>
+    <fieldset class="group">
+      <legend data-i18n="percentile">Percentile</legend>
+      <div class="seg" id="ctl-quantile"></div>
+    </fieldset>
+  </div>
+
+  <fieldset class="group">
+    <legend data-i18n="protection">Coastal protection</legend>
+    <label class="check" id="row-intact" hidden><input type="checkbox" id="ctl-intact" checked> <span data-i18n="dikesIntact">Dikes intact</span></label>
+    <label class="check" id="row-locks"><input type="checkbox" id="ctl-locks" checked> <span data-i18n="locksClosed">Locks and sluices closed</span></label>
+    <label class="check" id="row-shut" hidden><input type="checkbox" id="ctl-shut"> <span data-i18n="shutBarriers">Storm-surge barriers closed</span></label>
+  </fieldset>
+
+  <div class="group">
+    <label class="slider-label" for="ctl-depth">
+      <span data-i18n="minDepth">Minimum depth</span><output id="out-depth" for="ctl-depth">0.00 m</output>
+    </label>
+    <input id="ctl-depth" type="range" min="0" max="1" step="0.05" value="0">
+  </div>
+
+  <section class="legend" id="legend" data-i18n-aria="legend">
+    <div id="legend-depth">
+      <div class="legend-title" data-i18n="legendTitle">New flooding, depth below the future water level</div>
+      <div class="ramp" id="legend-ramp"></div>
+      <svg class="ticks" id="legend-ticks" width="220" height="16" aria-hidden="true"></svg>
+    </div>
+    <!-- Replaces the depth legend while the probability is shown. -->
+    <div id="legend-prob" hidden>
+      <div class="legend-title" data-i18n="probTitle">Probability of new flooding</div>
+      <div class="swatches prob-classes">
+        <span class="sw"><i class="sw-prob3"></i> <span id="legend-prob-3"></span></span>
+        <span class="sw"><i class="sw-prob2"></i> <span id="legend-prob-2"></span></span>
+        <span class="sw"><i class="sw-prob1"></i> <span id="legend-prob-1"></span></span>
+      </div>
+    </div>
+    <div class="swatches">
+      <span class="sw" id="sw-dikes" hidden><i class="sw-dike"></i> <span id="sw-dikes-text" data-i18n="dikeLine">Official dike line</span></span>
+      <div class="sw-row">
+        <span class="sw"><i class="sw-water"></i> <span data-i18n="waterToday">Water today</span></span>
+        <span class="sw" id="sw-barrier" hidden><i class="sw-dot sw-barrier" id="sw-barrier-dot"></i> <span id="sw-barrier-text">Storm-surge barrier, open</span></span>
+      </div>
+    </div>
+  </section>
+ </div>
+
+ <div class="col col-b">
+  <fieldset class="group">
+    <legend data-i18n="show">Show</legend>
+    <div class="check-row" id="row-prob" hidden>
+      <label class="check"><input type="checkbox" id="ctl-prob"> <span data-i18n="showProb">Flood probability</span></label>
+      <button type="button" class="info-btn" id="prob-info-btn" aria-expanded="false"
+              aria-controls="prob-info" data-i18n-aria="probInfo">i</button>
+    </div>
+    <div class="info" id="prob-info" hidden>
+      <div class="info-title" data-i18n="probInfo">How the probability is computed</div>
+      <dl id="prob-info-list"></dl>
+    </div>
+    <div class="seg sub-seg" id="ctl-prob-mode" hidden></div>
+    <label class="check" data-i18n-title="isoLong"><input type="checkbox" id="ctl-iso" checked> <span data-i18n="showIso">Low land behind defences</span> <i class="sw-iso key"></i></label>
+    <label class="check" id="row-dikes" hidden><input type="checkbox" id="ctl-dikes" checked> <span data-i18n="showDikes">Official dike lines</span></label>
+    <label class="check" id="row-pop" hidden><input type="checkbox" id="ctl-pop"> <span data-i18n="showPop">Inhabitants (Zensus 2022)</span></label>
+    <div class="legend-pop" id="legend-pop" hidden>
+      <div class="ramp-label ramp-head" data-i18n="popTitle">Inhabitants per hectare</div>
+      <div class="ramp-label" data-i18n="popInFlood">In new flooding: under water</div>
+      <div class="ramp" id="legend-pop-ramp"></div>
+      <div id="legend-pop-behind">
+        <div class="ramp-label" data-i18n="popBehind">Behind defences: dry while they hold</div>
+        <div class="ramp" id="legend-pop-ramp-behind"></div>
+      </div>
+      <svg class="ticks" id="legend-pop-ticks" width="220" height="16" aria-hidden="true"></svg>
+    </div>
+    <label class="check" id="row-fac" hidden><input type="checkbox" id="ctl-fac"> <span data-i18n="showFac">Critical facilities</span></label>
+    <div class="legend-fac swatches" id="legend-fac" hidden>
+      <span class="sw"><i class="sw-dot sw-fac-out"></i> <span data-i18n="facOut">Flooded: out of service</span></span>
+      <span class="sw"><i class="sw-dot sw-fac-behind"></i> <span data-i18n="facBehind">Behind defences: out of service if they fail</span></span>
+      <span class="sw"><i class="sw-dot sw-fac-dry"></i> <span data-i18n="facDry">Dry</span></span>
+    </div>
+    <label class="check" id="row-acc" hidden><input type="checkbox" id="ctl-acc"> <span data-i18n="showAcc">Road access</span></label>
+    <div class="seg sub-seg" id="ctl-acc-svc" hidden></div>
+    <div class="legend-acc" id="legend-acc" hidden>
+      <div class="ramp-label" id="legend-acc-title">Road access</div>
+      <span class="sw"><i class="sw-acc-off"></i> <span id="legend-acc-off">Cut off</span></span>
+      <span class="sw"><i class="sw-acc-late"></i> <span id="legend-acc-late">Delayed</span></span>
+      <span class="sw"><i class="sw-acc-fail"></i> <span id="legend-acc-fail">Cut off if the defences fail</span></span>
+    </div>
+    <label class="check"><input type="checkbox" id="ctl-terrain" checked> <span data-i18n="showTerrain">DGM1 terrain</span></label>
+    <label class="check"><input type="checkbox" id="ctl-labels" checked> <span data-i18n="showLabels">Place names</span></label>
+    <label class="check"><input type="checkbox" id="ctl-outlines"> <span data-i18n="showOutlines">Model compartments</span></label>
+  </fieldset>
+ </div>
+</aside>
+
+<!-- Window with the sources and licences. The text is in sources.html. -->
+<dialog class="sources" id="sources" data-i18n-aria="sources">
+  <button type="button" class="sources-close" id="sources-close" data-i18n-aria="close">&times;</button>
+  <div class="sources-body" id="sources-body"></div>
+</dialog>
+
+<div class="readout" id="readout" hidden></div>
+<div class="status" id="status" role="status" hidden></div>
+
+<script src="leaflet.min.js"></script>
+<script src="protomaps-leaflet.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

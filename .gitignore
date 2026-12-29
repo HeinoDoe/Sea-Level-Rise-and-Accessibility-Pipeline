@@ -1,0 +1,31 @@
+# Data — never committed
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+!data/README.md
+
+# Outputs
+outputs/*
+!outputs/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+
+# Editors / OS
+.vscode/settings.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Result pages, written by the commands
+docs/*-northern_germany.md
+docs/detail-*.md
+
+# Run logs
+logs/

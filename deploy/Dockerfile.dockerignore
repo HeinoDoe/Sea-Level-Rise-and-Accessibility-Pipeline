@@ -1,0 +1,7 @@
+# Leave out everything except the files that the image needs. The results are many GB large.
+*
+!pyproject.toml
+!config
+!src
+!deploy/environment.yml
+**/__pycache__

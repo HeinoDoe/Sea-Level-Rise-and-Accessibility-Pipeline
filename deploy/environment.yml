@@ -1,0 +1,21 @@
+# Python packages of the map server. The complete list for the model is in ../environment.yml.
+name: atlas
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - gdal
+  - rasterio
+  - numpy
+  - scipy
+  - scikit-image
+  - pandas
+  - geopandas
+  - pyogrio
+  - shapely
+  - pyproj
+  - xarray
+  - netcdf4
+  - h5netcdf
+  - pillow
+  - pyyaml

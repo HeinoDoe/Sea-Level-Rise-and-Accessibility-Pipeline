@@ -1,0 +1,438 @@
+# Main settings of the model: compartments, grid, water levels, structures, dikes, scenarios,
+# exposure, road network, uncertainty, 1 m model and web map.
+#
+# All numbers that the code uses are here and not in the code.
+
+regions:
+  # The 14 compartments. They follow natural parts of the coast and overlap by
+  # 10-15 km. `sea` decides which water level is used: mean high water at the North Sea, mean
+  # water at the Baltic Sea.
+  ems_dollart:      {label: "Ems and Dollart",              label_de: "Ems und Dollart",               bounds: [330000, 5880000, 400000, 5970000], sea: north_sea}
+  ostfriesland:     {label: "East Frisia and Jade",         label_de: "Ostfriesland und Jade",         bounds: [390000, 5900000, 455000, 5975000], sea: north_sea}
+  weser_bremen:     {label: "Weser, Bremen to Bremerhaven", label_de: "Weser, Bremen bis Bremerhaven", bounds: [440000, 5860000, 510000, 5960000], sea: north_sea}
+  elbe_mouth:       {label: "Elbe mouth and Cuxhaven",      label_de: "Elbmündung und Cuxhaven",       bounds: [455000, 5940000, 550000, 6000000], sea: north_sea}
+  elbe_hamburg:     {label: "Elbe and Hamburg",             label_de: "Elbe und Hamburg",              bounds: [510000, 5885000, 625000, 5960000], sea: north_sea}
+  dithmarschen:     {label: "Dithmarschen and Eiderstedt",  label_de: "Dithmarschen und Eiderstedt",   bounds: [440000, 5960000, 520000, 6045000], sea: north_sea}
+  helgoland:        {label: "Helgoland",                    label_de: "Helgoland",                     bounds: [410000, 5995000, 430000, 6015000], sea: north_sea}
+  nordfriesland:    {label: "North Frisia and Sylt",        label_de: "Nordfriesland und Sylt",        bounds: [440000, 6035000, 520000, 6115000], sea: north_sea}
+  flensburg_schlei: {label: "Flensburg Fjord and Schlei",   label_de: "Flensburger Förde und Schlei",  bounds: [510000, 6040000, 580000, 6095000], sea: baltic}
+  kiel_fehmarn:     {label: "Kiel Bight and Fehmarn",       label_de: "Kieler Bucht und Fehmarn",      bounds: [535000, 5995000, 660000, 6060000], sea: baltic}
+  luebeck_wismar:   {label: "Lübeck and Wismar bays",       label_de: "Lübecker und Wismarer Bucht",   bounds: [580000, 5955000, 705000, 6015000], sea: baltic}
+  rostock_darss:    {label: "Rostock and Fischland-Darß",   label_de: "Rostock und Fischland-Darß",    bounds: [690000, 5985000, 760000, 6055000], sea: baltic}
+  ruegen:           {label: "Rügen and Stralsund",          label_de: "Rügen und Stralsund",           bounds: [735000, 5985000, 830000, 6080000], sea: baltic}
+  usedom_haff:      {label: "Usedom and Szczecin Lagoon",   label_de: "Usedom und Stettiner Haff",     bounds: [795000, 5915000, 870000, 6015000], sea: baltic}
+
+groups:
+  northern_germany:
+    label: "Northern Germany"
+    label_de: "Norddeutschland"
+    regions: [ems_dollart, ostfriesland, weser_bremen, elbe_mouth, elbe_hamburg, dithmarschen,
+              helgoland, nordfriesland, flensburg_schlei, kiel_fehmarn, luebeck_wismar,
+              rostock_darss, ruegen, usedom_haff]
+    # Which state data to use. The next one only fills cells that are still empty.
+    sources: [NI, HH, SH, MV, HB]
+    # Check: every part with terrain (5 x 5 km) must lie in at least one compartment.
+    coverage_check_km: 5
+
+# The web map and the results page (atlas.py)
+atlas:
+  out_dir: outputs/atlas/{group}
+  # The results page. It is written by the code, so do not edit it by hand.
+  summary_doc: docs/results-{group}.md
+  # List "Check first" on the results page: flooded areas that are deeper than the rise plus this
+  # margin. Land that is dry today cannot be deeper than the rise, so such an area is reached
+  # through an opening.
+  suspects:
+    layer: ssp245_2100_q50__closed
+    depth_margin_m: 0.2
+    min_area_km2: 0.25
+  # Automatic checks on the results page. A value above the limit gives a warning.
+  plausibility:
+    layer: ssp245_2100_q50__closed
+    raw_layer: ssp245_2100_q50__raw
+    # North Sea only: with closed locks, much less land must flood than with the raw terrain.
+    closed_raw_max_ratio: 0.5
+    raw_min_km2: 5
+    # The mean depth may be this much larger than the rise.
+    depth_margin_m: 0.3
+    # Length of the compartment edge that is flooded, where no other compartment continues.
+    edge_contact_warn_km: 20
+    # Length of the inland end of the terrain that is reached by low land.
+    coverage_end_warn_km: 10
+    # Water behind the coastline today. A few km2 are normal along tidal rivers.
+    land_water_today_warn_km2: 25
+  title: "High Tide Atlas"
+  min_zoom: 7          # the whole coast on one screen
+  start_zoom: 8        # the map opens with this zoom (phones: with the whole coast)
+  max_zoom: 18         # from zoom 13 on, tiles are drawn on request
+  # Background map and place names: one file with OpenStreetMap data, prepared by
+  # Protomaps. It is cut out once with `atlas-basemap` and then comes from the own server.
+  basemap:
+    pmtiles:
+      # Map of the whole world. Old dates are deleted after about 60 days, so a new cut needs a
+      # newer date here.
+      source: "https://build.protomaps.com/20261203.pmtiles"
+      file: basemap/basemap.pmtiles   # inside the folder of the atlas
+      # Largest zoom in the file. Above it, this zoom is enlarged.
+      max_zoom: 14
+      # Smaller zooms than this cover a wide area around the coast (overview_pad). From this zoom
+      # on, only the compartments plus a margin in degrees are included.
+      detail_from_zoom: 11
+      overview_pad: 1.0
+      margin_deg: [0.5, 0.3]
+      # Colours of the background map in light and dark mode, and the source shown on the map.
+      flavor: {light: white, dark: dark}
+      attribution: '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+    # Only used if the file above does not exist: background map of Esri.
+    base:
+      light: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      dark: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      max_native_zoom: 16
+      attribution: "Background &copy; Esri"
+    # Place names that belong to it.
+    labels:
+      light: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+      dark: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+      max_native_zoom: 16
+      attribution: "Names &copy; Esri, HERE, Garmin, OpenStreetMap contributors"
+
+grid:
+  # Size of the model cells in metres. 100 heights of the 1 m terrain become one cell with two
+  # values. The highest point decides whether water can cross the cell, so narrow dikes still
+  # stop the water. The mean is used for the water depth.
+  compute_res_m: 10
+  # A cell is water if at least this share of its heights is missing (0.5 = half). Exception:
+  # cells that are not water in OpenStreetMap, such as trees on a dike.
+  void_water_fraction: 0.5
+  # Some states fill water with one constant height. Areas with exactly the same height and at
+  # least this size are water and never count as flooded land.
+  flat_fill_min_area_m2: 10000
+
+sea_surface:
+  # Water level between the gauges: close gauges count more than distant ones. The weight is
+  # 1 / distance to this power. The straight distance is used and not the way along the river.
+  idw_power: 2.0
+  # Gauges up to this distance around the compartment are used as well.
+  gauge_margin_m: 40000
+  # The water level changes slowly, so it is calculated every 500 m and interpolated in between.
+  coarse_res_m: 500
+
+coastline:
+  # Coastline from OpenStreetMap. It shows which side is the sea. Two reasons: the terrain ends a
+  # few km off the coast, and small ridges on the tidal flats enclose areas that are under water
+  # at every high tide. Everything on the sea side below today's high water is water.
+  overpass_url: "https://overpass-api.de/api/interpreter"
+  query: |
+    [out:json][timeout:300];
+    way["natural"="coastline"]({s},{w},{n},{e});
+    out geom;
+  margin_deg: 0.05
+  # An area counts as sea if it has at least 3 times more points on the sea side of the coastline
+  # than on the land side.
+  vote_ratio: 3
+  # Warning if more than this share of the sea side is higher than 5 m.
+  high_sea_warn_fraction: 0.02
+
+structures:
+  # Locks, sluices and barriers are not part of the terrain data. Without them, there are openings
+  # in the dikes and the sea would flow in. They are added from OpenStreetMap.
+  overpass_url: "https://overpass-api.de/api/interpreter"
+  # {s},{w},{n},{e} are replaced by the borders of the region.
+  query: |
+    [out:json][timeout:300];
+    (
+      nwr["waterway"~"^(lock_gate|sluice_gate|weir|dam|flood_barrier|security_lock)$"]({s},{w},{n},{e});
+      nwr["waterway"="dock"]({s},{w},{n},{e});
+      way["waterway"~"^(river|canal)$"]({s},{w},{n},{e});
+    );
+    out tags geom;
+  # Always closed: they close at every high tide (locks, sluices) or hold a water level (weirs).
+  closed_tags: [lock_gate, sluice_gate, weir, dam]
+  # Storm-surge barriers. They stand open at a normal high tide and close only in a storm surge.
+  open_tags: [flood_barrier, security_lock]
+  # Variant "Barriers shut": the barriers are closed as well, and the water behind
+  # them keeps its own level. Parts of a barrier closer than barrier_group_m are one barrier. The
+  # wall is barrier_buffer_m wide on each side.
+  barrier_variant: true
+  barrier_group_m: 150
+  barrier_buffer_m: 40
+  margin_deg: 0.05
+  # Structures are only points or short lines in OpenStreetMap. They are widened by this many
+  # metres so that they close the opening.
+  buffer_point_m: 40
+  buffer_line_m: 25
+  # Harbour basins behind locks: no water can pass, and they do not count as land.
+  dock_tag: dock
+  # Openings in dikes up to this width are closed, because OpenStreetMap does not contain all
+  # structures. The opening gets the height of the dike on both sides. This is done along straight
+  # lines in four directions. Not used for the variant "raw".
+  gap_repair_m: 70
+  # Test with other widths. 0 = nothing is closed.
+  gap_sensitivity:
+    widths_m: [0, 30, 50, 70, 100, 150]
+    layers: [present, ssp245_2100_q50, ssp585_2100_q50, ssp585_2150_q50, ssp585_low_2150_q50]
+  # Rivers and canals are water and never count as flooded land. This also applies to cells up to
+  # this distance from the river line.
+  channel_tags: [river, canal]
+  channel_buffer_m: 15
+  # The variant with the raw terrain is only calculated for the median.
+  compare_raw_quantiles: [0.5]
+
+population:
+  # Census 2022 (15 May 2022): inhabitants per cell of 100 x 100 m. Cells with fewer than three
+  # inhabitants are not published. The people are spread evenly over the cell.
+  url: "https://www.destatis.de/static/DE/zensus/gitterdaten/Zensus2022_Bevoelkerungszahl.zip"
+  member: Zensus2022_Bevoelkerungszahl_100m-Gitter.csv
+  columns: {x: x_mp_100m, y: y_mp_100m, value: Einwohner}
+  crs: "EPSG:3035"
+  cell_m: 100
+  raster: data/interim/population/zensus2022_inhabitants_100m.tif
+  # Source, shown on the map.
+  credit: "Zensus 2022, &copy; Statistische &Auml;mter des Bundes und der L&auml;nder, dl-de/by-2-0"
+
+infrastructure:
+  # Critical facilities from OpenStreetMap.
+  overpass_url: "https://overpass-api.de/api/interpreter"
+  # Facilities up to this distance around the compartments are included, because the nearest
+  # hospital can lie inland.
+  margin_m: 30000
+  query: |
+    [out:json][timeout:900];
+    (
+      nwr["amenity"~"^(hospital|fire_station|police)$"]({s},{w},{n},{e});
+      nwr["healthcare"="hospital"]({s},{w},{n},{e});
+      nwr["emergency"="ambulance_station"]({s},{w},{n},{e});
+      nwr["power"="substation"]({s},{w},{n},{e});
+      nwr["man_made"~"^(water_works|wastewater_plant|pumping_station)$"]({s},{w},{n},{e});
+    );
+    out geom;
+  # Rules for the kinds of facilities. The first rule that fits counts. Substations are only
+  # included if they belong to the transmission or distribution grid or have at least 60 kV. Small
+  # local transformers are left out.
+  classes:
+    hospital: {group: emergency, match: [{amenity: hospital}, {healthcare: hospital}]}
+    fire_station: {group: emergency, match: [{amenity: fire_station}]}
+    ambulance_station: {group: emergency, match: [{emergency: ambulance_station}]}
+    police: {group: emergency, match: [{amenity: police}]}
+    power_substation: {group: utilities,
+                       match: [{power: substation, substation: [transmission, distribution]},
+                               {power: substation, voltage_min: 60000}]}
+    water_works: {group: utilities, match: [{man_made: water_works}]}
+    wastewater_plant: {group: utilities, match: [{man_made: wastewater_plant}]}
+    pumping_station: {group: utilities, match: [{man_made: pumping_station}]}
+  # Parts of one facility with the same name within this distance count once (metres).
+  dedupe_m: 250
+  # Out of service if the water at the facility is deeper than this. 0 = any water.
+  failure_depth_m: 0.0
+  out_dir: outputs/infrastructure/{group}
+
+network:
+  # Roads of the five states from OpenStreetMap, provided by Geofabrik.
+  extract_url: "https://download.geofabrik.de/europe/germany/{state}-latest.osm.pbf"
+  states: [bremen, hamburg, mecklenburg-vorpommern, schleswig-holstein, niedersachsen]
+  extract_dir: data/raw/osm
+  roads: data/interim/network/roads.gpkg
+  # Roads for cars. Tracks, footpaths and cycleways are left out.
+  highway_classes: [motorway, motorway_link, trunk, trunk_link, primary, primary_link,
+                    secondary, secondary_link, tertiary, tertiary_link, unclassified,
+                    residential, living_street, service]
+  # Speed in km/h where OpenStreetMap has no speed limit. The values follow the German speed
+  # limits: 50 in towns, 100 outside, 130 on motorways. Tertiary and unclassified roads are often
+  # narrow, so 70 is used.
+  speeds_kmh: {motorway: 130, motorway_link: 60, trunk: 100, trunk_link: 50, primary: 100,
+               primary_link: 50, secondary: 100, secondary_link: 40, tertiary: 70,
+               tertiary_link: 40, unclassified: 70, residential: 50, living_street: 7,
+               service: 15}
+  # Speed limits in OpenStreetMap that are written as words.
+  implicit_speeds_kmh: {none: 130, "DE:motorway": 130, "DE:rural": 100, "DE:urban": 50,
+                        "DE:living_street": 7, walk: 7, "DE:walk": 7}
+  # The roads are included up to this distance around the compartments, so that detours and
+  # hospitals inland are found.
+  margin_m: 30000
+  # The water depth is read every 10 m along each road. The limit for a flooded road is in
+  # scenarios.yml. Bridges and tunnels are never cut.
+  sample_step_m: 10
+  # A home is linked to the nearest street within this distance, a facility within twice this
+  # distance.
+  snap_max_m: 500
+  # Kinds of streets to which homes and facilities are linked. Driveways and
+  # motorways are left out. For the trips, all roads above are used.
+  link_classes: [primary, primary_link, secondary, secondary_link, tertiary, tertiary_link,
+                 unclassified, residential, living_street]
+  # The services, and the kinds of facilities that offer them.
+  services:
+    hospital: [hospital]
+    fire_rescue: [fire_station, ambulance_station]
+  # A home counts as delayed if the trip takes this many minutes longer than today.
+  delay_report_min: 10
+  out_dir: outputs/network/{group}
+
+uncertainty:
+  # Error of the terrain heights in metres, as one standard deviation. Source: the
+  # state of Niedersachsen gives 0.15 m or better on flat, open land.
+  dem_sigma_m: 0.15
+  # A cell floods almost certainly from 90 % on, and possibly from 10 % on.
+  likely: 0.9
+  possible: 0.1
+
+water_areas:
+  # Lakes, lagoons and wide rivers from OpenStreetMap. They are water and never count as flooded
+  # land. Wetlands and tidal flats are not included, because they can flood.
+  overpass_url: "https://overpass-api.de/api/interpreter"
+  query: |
+    [out:json][timeout:600];
+    (
+      nwr["natural"="water"]({s},{w},{n},{e});
+      nwr["waterway"="riverbank"]({s},{w},{n},{e});
+    );
+    out geom;
+  margin_deg: 0.02
+
+dikes:
+  # Official dike lines of the states. They are shown on the map and are used for the variant
+  # "Dikes removed". `name`, `kind` and `height` are the names of the columns in the data (null =
+  # not available). `crs` corrects a wrong coordinate system in the data.
+  sources:
+    NI:
+      url: "https://www.umweltkarten-niedersachsen.de/Download_OE/HWSchutz/Deichwidmungen.zip"
+      member: Deichwidmungen.shp
+      name: DEICH_BEZ
+      kind: WIDMUNG
+      height: null
+      licence: "Deiche: NLWKN, DL-DE-BY-2.0"
+    HB:
+      url: "https://gdi2.geo.bremen.de/inspire/download/Hochwasserschutzlinien/data/Hochwasserschutzlinie_HB_BHV.zip"
+      member: HWS_Linie_HB_BHV_2025_festgesetzt.shp
+      name: Name
+      kind: null
+      height: null
+      licence: "Hochwasserschutzlinie: Freie Hansestadt Bremen, SUKW, CC BY"
+    HH:
+      url: "https://geodienste.hamburg.de/HH_WFS_Deichinformationen?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=de.hh.up:hauptdeichlinie&OUTPUTFORMAT=application/geo%2Bjson"
+      member: null
+      # The file says EPSG:4326, but its coordinates are EPSG:25832.
+      crs: "EPSG:25832"
+      name: anlagenname
+      kind: anlagentyp
+      height: schutzhoehe_m
+      licence: "Deichlinie: FHH, LSBG, DL-DE-BY-2.0"
+    MV:
+      url: "https://umweltportal.mv-regierung.de/download/wasser/hwrm/hwrk/dikes_dl.zip"
+      member: dikes.gpkg
+      layer: dikes
+      name: local_name
+      kind: null
+      height: null
+      licence: "Deiche: © LUNG MV, CC BY-SA 3.0"
+    SH:
+      # Part of a file of 6.8 GB. Only the folder Admin.gdb is read.
+      url: "https://umweltportal.schleswig-holstein.de/documents/igc_llur/cdacb98e-7e0a-46c0-a5ca-bbc9c02f7827/HWGK_HWRK_2025_Kuestenhochwasser.zip"
+      member: Admin.gdb
+      layer: KIS_LD_RD_MD_BD_sonstige
+      name: BEMERKUNG
+      kind: HWRM_TEXT
+      height: null
+      licence: "Deiche: MEKUN SH, CC BY 4.0"
+  # The lines are simplified by up to this many metres for the web map.
+  simplify_m: 2
+  # Width of the dikes on the map in metres. This has no effect on the model.
+  display_width_m: 20
+  # Variant "Dikes removed": the official lines and all dikes in OpenStreetMap. A
+  # strip of corridor_half_width_m on each side of the line gets the height of the ground beside
+  # it. This height is the lowest tenth (ring_percentile) of a ring of ring_m around the strip,
+  # for each section of section_m.
+  removal:
+    variant: true
+    osm_man_made: dyke
+    osm_cache: data/interim/dikes/osm_dykes.gpkg
+    corridor_half_width_m: 50
+    ring_m: 30
+    section_m: 100
+    ring_percentile: 10
+
+portal:
+  institution: "HafenCity Universität Hamburg"
+  programme: "Master's thesis, Geoinformatics"
+  disclaimer: "Prototype from a master's thesis. Not an official HCU service or planning basis."
+
+connectivity:
+  # 8 = water flows to all 8 neighbouring cells, also diagonally.
+  connectivity: 8
+  # The flood starts at the lowest cell within this distance from a gauge, because gauges stand
+  # on quays and not in the water.
+  seed_search_m: 300
+
+# Scenarios. `detail` is the explanation on the map, `label_de` and `detail_de` are the German
+# texts. `confidence: low` is the high-end case of the IPCC with a fast loss of ice sheets.
+# Temperatures: AR6 WG1, Table SPM.1.
+scenarios:
+  - id: present
+    label: "Today"
+    detail: "Today's water level (North Sea: mean high tide, Baltic: mean water), no rise"
+    label_de: "Heute"
+    detail_de: "Heutiger Wasserstand (Nordsee: mittleres Tidehochwasser, Ostsee: Mittelwasser), kein Anstieg"
+  - id: ssp126
+    label: "SSP1-2.6"
+    detail: "Low emissions: strong climate policy, about 1.8 °C warming by 2100"
+    detail_de: "Niedrige Emissionen: konsequenter Klimaschutz, etwa 1,8 °C Erwärmung bis 2100"
+    ar6: {scenario: ssp126, confidence: medium}
+  - id: ssp245
+    label: "SSP2-4.5"
+    detail: "Intermediate emissions: roughly today's policies, about 2.7 °C by 2100"
+    detail_de: "Mittlere Emissionen: etwa die heutige Klimapolitik, rund 2,7 °C bis 2100"
+    ar6: {scenario: ssp245, confidence: medium}
+  - id: ssp585
+    label: "SSP5-8.5"
+    detail: "Very high emissions: fossil-fuelled growth, about 4.4 °C by 2100"
+    detail_de: "Sehr hohe Emissionen: fossil getriebenes Wachstum, etwa 4,4 °C bis 2100"
+    ar6: {scenario: ssp585, confidence: medium}
+  - id: ssp585_low
+    label: "SSP5-8.5 high-end"
+    detail: "SSP5-8.5 plus fast ice-sheet loss that cannot be ruled out (low confidence)"
+    label_de: "SSP5-8.5 High-End"
+    detail_de: "SSP5-8.5 zuzüglich eines schnellen Eisschildverlusts, der sich nicht ausschließen lässt (geringes Vertrauen)"
+    ar6: {scenario: ssp585, confidence: low}
+
+years: [2050, 2100, 2150]
+# Percentiles of the projection: 0.5 is the median, 0.17 to 0.83 is the likely range of the IPCC.
+quantiles: [0.17, 0.5, 0.83]
+
+web:
+  # Zoom level of the map tiles that are created in advance (one pixel = about 22 m).
+  display_zoom: 12
+  # The water depth is saved in steps of this size (metres).
+  depth_step_m: 0.02
+  # Button "deeper than" on the map. The same value as for flooded roads (scenarios.yml).
+  highlight_depth_m: 0.30
+  # Lowest and highest colour of the terrain, in m NHN. Only for the map.
+  elev_stretch_m: [-2.0, 10.0]
+  out_dir: outputs/prototype/{region}
+
+# The model with 1 m cells: for small windows and, with a few layers, for the whole coast.
+detail:
+  res_m: 1
+  # The area is calculated in tiles of this size with a margin around them (metres). The margin
+  # must be larger than gap_repair_m.
+  tile_m: 4000
+  halo_m: 500
+  # Largest zoom of the tiles created for the windows (one pixel = about 0.7 m).
+  zoom: 17
+  max_zoom: 18
+  out_dir: outputs/detail/{window}
+  # Whole compartments with 1 m cells. Only these layers, because all of them would take days.
+  coast:
+    layers: [present__closed, ssp245_2100_q50__closed, ssp585_2100_q50__closed,
+             ssp585_2150_q50__closed, ssp585_low_2150_q50__closed]
+    # Tiles whose ground is higher than the highest water level plus this value are left out.
+    skip_above_level_m: 1.0
+    # A compartment is calculated again if more than this area (km2) is dry here but flooded in
+    # the result of a neighbour.
+    border_min_km2: 1.0
+    out_dir: outputs/detail/coast/{region}
+  windows:
+    kleinensiel:
+      label: "Unterweser at Kleinensiel"
+      label_de: "Unterweser bei Kleinensiel"
+      region: weser_bremen
+      # 10 x 10 km around the Unterweser power plant. The values must be multiples of 10 m.
+      bounds: [460000, 5915000, 470000, 5925000]

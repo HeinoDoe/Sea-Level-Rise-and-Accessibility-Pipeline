@@ -1,0 +1,72 @@
+# Where the water levels come from: today's level at the tide gauges, and the sea-level rise of the
+# IPCC (AR6). The IPCC data covers the whole world. For another coast, only the gauges and the
+# terrain must be changed.
+
+# ------------------------------------------------------------------------- tide gauges
+gauges:
+  provider: pegelonline      # German waterways authority (WSV)
+  api: "https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations.json"
+  licence: "DL-DE/Zero-2.0 (WSV)"
+  waters: [NORDSEE, JADE, EMS, WESER, ELBE, OSTSEE, TRAVE, WARNOW, PEENE]
+
+  # Use only gauges inside the area of the terrain download.
+  clip_to_dem_aoi: true
+
+  # Names of the water levels in German statistics:
+  #   MThw  mean of all tidal high waters = "mean high water" in English
+  #   MW    mean water level
+  #   MHW   mean of the highest level of each year. This is a flood value and is not used here.
+  #
+  # North Sea: MThw. The Baltic Sea has almost no tide, so MW is used there. North Sea gauges
+  # without MThw are left out, most of them lie above the tidal limit.
+  #
+  # Gauges that are left out by hand, with the reason:
+  exclude_stations:
+    "ROSTOCK MÜHLENDAMM OW": "upper side of the Mühlendamm weir: freshwater Warnow, not the Baltic (2026-11-21)"
+  base_level:
+    tidal:
+      waters: [NORDSEE, JADE, EMS, WESER, ELBE]
+      statistic: MThw
+    non_tidal:
+      waters: [OSTSEE, TRAVE, WARNOW, PEENE]
+      statistic: MW
+
+  # The values are cm above the zero point of the gauge. The code adds the height of the zero
+  # point (gaugeZero, m NHN) to get the water level in m NHN.
+  vertical_datum: "NHN (per WSV gaugeZero)"
+
+  # The mean level of a gauge covers a certain period (mostly 2010-2020), the rise of the IPCC
+  # starts in 1995-2014. The rise that has already happened until the middle of the gauge period
+  # is subtracted, so it is not counted twice.
+  keep_period: true
+
+# ------------------------------------------------------------------- sea-level rise (IPCC AR6)
+ar6:
+  record: "https://zenodo.org/api/records/5914710"
+  doi: "10.5281/zenodo.5914710"
+  citation: >
+    Garner, G. G., Hermans, T., Kopp, R. E., et al. (2021). IPCC AR6 Sea Level Projections.
+    Version 20210809. Zenodo. Fox-Kemper, B., et al. (2021). Ocean, Cryosphere and Sea
+    Level Change. In: Climate Change 2021: The Physical Science Basis, Chapter 9.
+  licence: "CC BY 4.0"
+  reference_period: "1995-2014"
+  units: mm
+
+  # The archives are 8-9 GB, but only the files listed below are downloaded from them (70-170 MB
+  # each). Each file covers the whole world, every 10 years until 2150.
+  archives:
+    novlm: ar6-regional_novlm-confidence.zip   # without land movement, used in the model
+    with_vlm: ar6-regional-confidence.zip      # with land movement, not used
+  member: "{archive_root}/{subdir}/confidence_output_files/{confidence}_confidence/{scenario}/total_{scenario}_{confidence}_confidence_values.nc"
+  subdir:
+    novlm: regional_novlm
+    with_vlm: regional
+
+  # Scenarios to download. "medium" are the normal projections of the IPCC. "low" (low confidence)
+  # is the high-end case, which includes a fast loss of ice sheets.
+  extract:
+    novlm:
+      medium: [ssp119, ssp126, ssp245, ssp370, ssp585]
+      low: [ssp585]
+    with_vlm:
+      medium: [ssp245, ssp585]

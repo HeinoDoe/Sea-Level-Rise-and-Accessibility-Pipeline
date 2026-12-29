@@ -1,0 +1,150 @@
+<!--
+  Sources and licences box of the High Tide Atlas. EDIT THIS FILE FREELY.
+
+  - The viewer opens it from the link "Sources and licences" / "Quellen und Lizenzen" in the
+    credits line at the bottom right of the map.
+  - Keep the two <section> blocks: lang="en" is shown in English, lang="de" in German. Write
+    anything inside them: headings (h2, h3), paragraphs, lists, links.
+  - After editing: `python -m slr.cli atlas-build --only none` copies it into the atlas (or copy
+    this file by hand to outputs/atlas/northern_germany/sources.html), then reload the page.
+    The server does not need a restart.
+  - The credits use the wording that each provider asks for. The licences were checked on the
+    providers' pages on 2026-12-21.
+-->
+<section lang="en">
+  <h2>Sources and licences</h2>
+  <p>The High Tide Atlas shows results of a model built for a master's thesis at HafenCity
+    University Hamburg (Geodesy and Geoinformatics).
+    Author: Hendrik Schimm&ouml;ller. The maps are model results, not official flood hazard maps.
+    They show mean high water (North Sea) and mean water level (Baltic) raised by the projected
+    sea-level rise; storm surges are not modelled. Do not use them to judge a single property.</p>
+
+  <h3>Terrain</h3>
+  <ul>
+    <li>DGM1 Schleswig-Holstein: &copy; GeoBasis-DE/LVermGeo SH, CC BY 4.0</li>
+    <li>DGM1 Niedersachsen: &copy; GeoBasis-DE/LGLN 2026, CC BY 4.0</li>
+    <li>DGM1 Mecklenburg-Vorpommern: &copy; GeoBasis-DE/M-V 2026, CC BY 4.0</li>
+    <li>DGM1 Hamburg: Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung (LGV), dl-de/by-2-0</li>
+    <li>DGM1 Bremen: Landesamt GeoInformation Bremen, CC BY 4.0</li>
+  </ul>
+
+  <h3>Water levels and sea-level rise</h3>
+  <ul>
+    <li>Tide gauges: Wasserstra&szlig;en- und Schifffahrtsverwaltung des Bundes (WSV),
+      <a href="https://www.pegelonline.wsv.de" target="_blank" rel="noopener">PEGELONLINE</a>,
+      dl-de/zero-2-0</li>
+    <li>Sea-level projections: IPCC AR6, Garner et al. (2021),
+      <a href="https://doi.org/10.5281/zenodo.5914710" target="_blank" rel="noopener">doi:10.5281/zenodo.5914710</a>;
+      Fox-Kemper et al. (2021), CC BY 4.0</li>
+  </ul>
+
+  <h3>Coastal protection</h3>
+  <ul>
+    <li>Dike lines Niedersachsen: 2026 NLWKN,
+      <a href="https://www.nlwkn.niedersachsen.de/opendata" target="_blank" rel="noopener">www.nlwkn.niedersachsen.de/opendata</a>, dl-de/by-2-0</li>
+    <li>Flood protection line Bremen: Freie Hansestadt Bremen, Die Senatorin f&uuml;r Umwelt, Klima und Wissenschaft, CC BY</li>
+    <li>Dike line Hamburg: Freie und Hansestadt Hamburg, Landesbetrieb Stra&szlig;en, Br&uuml;cken und Gew&auml;sser (LSBG), dl-de/by-2-0</li>
+    <li>Dike lines Schleswig-Holstein: MEKUN SH, CC BY 4.0</li>
+    <li>Dike lines Mecklenburg-Vorpommern: &copy; LUNG MV, CC BY-SA 3.0</li>
+    <li>Locks, sluices, storm-surge barriers, coastline and water areas: &copy;
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL</li>
+  </ul>
+
+  <h3>Population, facilities and roads</h3>
+  <ul>
+    <li>Inhabitants: Zensus 2022, &copy; Statistische &Auml;mter des Bundes und der L&auml;nder, dl-de/by-2-0</li>
+    <li>Hospitals, emergency services and utilities: &copy; OpenStreetMap contributors, ODbL</li>
+    <li>Road network: &copy; OpenStreetMap contributors, ODbL, extracts by
+      <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a></li>
+  </ul>
+
+  <h3>Background map and software</h3>
+  <ul>
+    <li>Background and place names: <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> basemap,
+      &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL,
+      at small scales Natural Earth (public domain). Served by this atlas itself: no third-party map server is contacted.</li>
+    <li>Map: <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> (BSD-2-Clause) and
+      <a href="https://github.com/protomaps/protomaps-leaflet" target="_blank" rel="noopener">protomaps-leaflet</a> (BSD-3-Clause).
+      Model: Python with GDAL, rasterio, NumPy, SciPy and scikit-image.</li>
+  </ul>
+
+  <h3>Licence texts</h3>
+  <p>The data were changed for the model and the map, for example combined, simplified and
+    converted. The simplified dike lines of Mecklenburg-Vorpommern are under the same licence as
+    the original. Full texts:
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>,
+    <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener">CC BY-SA 3.0</a>,
+    <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a>,
+    <a href="https://www.govdata.de/dl-de/zero-2-0" target="_blank" rel="noopener">dl-de/zero-2-0</a>,
+    <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>.</p>
+</section>
+
+<section lang="de">
+  <h2>Quellen und Lizenzen</h2>
+  <p>Der Hochwasseratlas zeigt Ergebnisse eines Modells, das f&uuml;r eine Masterarbeit an der
+    HafenCity Universit&auml;t Hamburg entwickelt wurde (Geod&auml;sie und Geoinformatik).
+    Autor: Hendrik Schimm&ouml;ller. Die Karten sind Modellergebnisse,
+    keine amtlichen Hochwassergefahrenkarten. Sie zeigen das mittlere Tidehochwasser (Nordsee)
+    und den Mittelwasserstand (Ostsee), erh&ouml;ht um den projizierten Meeresspiegelanstieg;
+    Sturmfluten sind nicht modelliert. F&uuml;r die Beurteilung einzelner Grundst&uuml;cke sind
+    sie nicht geeignet.</p>
+
+  <h3>Gel&auml;nde</h3>
+  <ul>
+    <li>DGM1 Schleswig-Holstein: &copy; GeoBasis-DE/LVermGeo SH, CC BY 4.0</li>
+    <li>DGM1 Niedersachsen: &copy; GeoBasis-DE/LGLN 2026, CC BY 4.0</li>
+    <li>DGM1 Mecklenburg-Vorpommern: &copy; GeoBasis-DE/M-V 2026, CC BY 4.0</li>
+    <li>DGM1 Hamburg: Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung (LGV), dl-de/by-2-0</li>
+    <li>DGM1 Bremen: Landesamt GeoInformation Bremen, CC BY 4.0</li>
+  </ul>
+
+  <h3>Wasserst&auml;nde und Meeresspiegelanstieg</h3>
+  <ul>
+    <li>Pegel: Wasserstra&szlig;en- und Schifffahrtsverwaltung des Bundes (WSV),
+      <a href="https://www.pegelonline.wsv.de" target="_blank" rel="noopener">PEGELONLINE</a>,
+      dl-de/zero-2-0</li>
+    <li>Meeresspiegelprojektionen: IPCC AR6, Garner et al. (2021),
+      <a href="https://doi.org/10.5281/zenodo.5914710" target="_blank" rel="noopener">doi:10.5281/zenodo.5914710</a>;
+      Fox-Kemper et al. (2021), CC BY 4.0</li>
+  </ul>
+
+  <h3>K&uuml;stenschutz</h3>
+  <ul>
+    <li>Deichlinien Niedersachsen: 2026 NLWKN,
+      <a href="https://www.nlwkn.niedersachsen.de/opendata" target="_blank" rel="noopener">www.nlwkn.niedersachsen.de/opendata</a>, dl-de/by-2-0</li>
+    <li>Hochwasserschutzlinie Bremen: Freie Hansestadt Bremen, Die Senatorin f&uuml;r Umwelt, Klima und Wissenschaft, CC BY</li>
+    <li>Deichlinie Hamburg: Freie und Hansestadt Hamburg, Landesbetrieb Stra&szlig;en, Br&uuml;cken und Gew&auml;sser (LSBG), dl-de/by-2-0</li>
+    <li>Deichlinien Schleswig-Holstein: MEKUN SH, CC BY 4.0</li>
+    <li>Deichlinien Mecklenburg-Vorpommern: &copy; LUNG MV, CC BY-SA 3.0</li>
+    <li>Schleusen, Siele, Sturmflutsperrwerke, K&uuml;stenlinie und Wasserfl&auml;chen: &copy;
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, ODbL</li>
+  </ul>
+
+  <h3>Einwohner, Einrichtungen und Stra&szlig;en</h3>
+  <ul>
+    <li>Einwohner: Zensus 2022, &copy; Statistische &Auml;mter des Bundes und der L&auml;nder, dl-de/by-2-0</li>
+    <li>Krankenh&auml;user, Rettungsdienste und Versorgung: &copy; OpenStreetMap-Mitwirkende, ODbL</li>
+    <li>Stra&szlig;ennetz: &copy; OpenStreetMap-Mitwirkende, ODbL, Ausz&uuml;ge von
+      <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a></li>
+  </ul>
+
+  <h3>Hintergrundkarte und Software</h3>
+  <ul>
+    <li>Hintergrund und Ortsnamen: Basiskarte von <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>,
+      &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, ODbL,
+      in kleinen Ma&szlig;st&auml;ben Natural Earth (gemeinfrei). Vom Atlas selbst ausgeliefert: Es wird kein fremder Kartenserver abgefragt.</li>
+    <li>Karte: <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> (BSD-2-Clause) und
+      <a href="https://github.com/protomaps/protomaps-leaflet" target="_blank" rel="noopener">protomaps-leaflet</a> (BSD-3-Clause).
+      Modell: Python mit GDAL, rasterio, NumPy, SciPy und scikit-image.</li>
+  </ul>
+
+  <h3>Lizenztexte</h3>
+  <p>Die Daten wurden f&uuml;r das Modell und die Karte ver&auml;ndert, zum Beispiel
+    zusammengef&uuml;gt, vereinfacht und umgewandelt. Die vereinfachten Deichlinien von
+    Mecklenburg-Vorpommern stehen unter derselben Lizenz wie das Original. Vollst&auml;ndige Texte:
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>,
+    <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener">CC BY-SA 3.0</a>,
+    <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a>,
+    <a href="https://www.govdata.de/dl-de/zero-2-0" target="_blank" rel="noopener">dl-de/zero-2-0</a>,
+    <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>.</p>
+</section>

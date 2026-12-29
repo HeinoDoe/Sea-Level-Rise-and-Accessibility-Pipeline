@@ -1,0 +1,32 @@
+# Starts the two parts of the website: the Python map server (atlas) and the web server (caddy).
+#   docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --build
+services:
+  atlas:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    volumes:
+      - ../outputs:/app/outputs:ro
+      - ../data:/app/data:ro
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../outputs/atlas/northern_germany:/srv/atlas:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - atlas
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,18 @@
+# IPCC framework and limits for the water depth.
+#
+# The list of scenarios, years and percentiles is in prototype.yml. The values of the sea-level
+# rise are not typed in. The code reads them from the IPCC files (see sealevel_sources.yml).
+
+framework: ar6                  # IPCC AR6 with SSP scenarios
+reference_period: "1995-2014"   # the rise is relative to the mean of these years
+
+# Classes for the depth of the flooding. No class is narrower than 0.5 m, because
+# the depth is only certain to about 0.3-0.5 m. Used in tables and in the legend of the map.
+flood_depth_classes:
+  breaks_m: [0.5, 1.0, 2.0]
+  labels: ["under 0.5 m", "0.5-1 m", "1-2 m", "over 2 m"]
+  labels_de: ["unter 0,5 m", "0,5-1 m", "1-2 m", "über 2 m"]
+
+# From this depth on, a road cannot be used any more, in metres.
+# Source: Pregnolato et al. 2017, Transportation Research Part D 55, 67-81.
+road_impassability_depth_m: 0.30

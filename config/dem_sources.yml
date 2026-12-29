@@ -1,0 +1,127 @@
+# Where the terrain data (DGM1, 1 m) comes from, for each of the five states.
+#
+# Heights: all states use the German height system DHHN2016 (m NHN, EPSG:7837). No conversion is
+# needed.
+#
+# Missing heights: every state marks them in a different way, and the value in the file header is
+# sometimes wrong (Hamburg) or missing (Mecklenburg-Vorpommern). `nodata_actual` is the value that
+# is really used. This matters, because a missing height read as -9999 m would always be flooded.
+# Mecklenburg-Vorpommern marks no missing heights at all: `void_rule` sets areas of exactly 0 m
+# and at least 1 ha to missing. Hamburg names a wrong value: `nodata_repair` makes convert-dem
+# write corrected copies. States in another coordinate system (`crs`) are reprojected.
+
+aoi:
+  # Terrain is downloaded up to this distance from the coastline and from the tidal rivers. The
+  # rivers are included because Hamburg and Bremen lie far inland.
+  buffer_km: 15.0
+
+  # Extra areas: where low land continues behind the end of the terrain, `acquire-dem --extend`
+  # adds a ring of ring_km. This is done with the highest water level (layer).
+  extension:
+    file: data/interim/dem/aoi_extension.geojson
+    ring_km: 5.0
+    layer: ssp585_low_2150_q83
+    variant: closed
+
+  overpass_url: "https://overpass-api.de/api/interpreter"
+
+  coastline_query: |
+    [out:json][timeout:600];
+    way["natural"="coastline"](52.9,6.0,55.2,14.6);
+    out geom;
+
+  tidal_rivers_query: |
+    [out:json][timeout:600];
+    (
+      way["waterway"="river"]["name"~"^(Elbe|Norderelbe|Suederelbe|Süderelbe|Doveelbe|Este|Lühe|Luehe|Schwinge|Oste|Pinnau|Krückau|Krueckau|Stör|Stoer|Bille|Alster)$"](53.30,9.55,53.60,10.50);
+    );
+    out geom;
+
+states:
+
+  SH:
+    name: Schleswig-Holstein
+    mode: tiled
+    index_kind: geojson
+    index_url: "https://geodaten.schleswig-holstein.de/gaialight-sh/_apps/dladownload/single.php?file=DGM1_SH__Massendownload.geojson&id=4"
+    url_field: link_data
+    id_field: kachel
+    date_field: datum
+    crs: "EPSG:25832"
+    height_crs: "EPSG:7837"
+    format: xyz
+    nodata_actual: -9999.0
+    tile_km: 1
+    bytes_per_tile: 28000760
+    licence: "CC BY 4.0 (LVermGeo SH)"
+    note: >
+      The measurements are from different years: about 4,500 of 18,685 tiles are from 2005-2007,
+      the others from 2020-2025. Water is filled with constant heights, for example 1.30 m in the
+      Wadden Sea and 0.00 m in the Baltic Sea (see grid.flat_fill_min_area_m2 in prototype.yml).
+
+  NI:
+    name: Niedersachsen
+    mode: tiled
+    index_kind: stac
+    stac_url: "https://dgm.stac.lgln.niedersachsen.de"
+    collection: dgm1
+    asset: dgm1-tif
+    crs: "EPSG:25832"
+    height_crs: "EPSG:7837"
+    format: cog
+    nodata_actual: -9999.0
+    tile_km: 1
+    bytes_per_tile: 3636404
+    licence: "CC BY 4.0 (LGLN)"
+    note: "Laser scan with at least 4 points per m2, height accuracy 15 cm or better on flat land."
+
+  MV:
+    name: Mecklenburg-Vorpommern
+    mode: tiled
+    index_kind: atom
+    index_url: "https://www.geodaten-mv.de/dienste/dgm_atom?type=dataset&id=ca268792-s2q1-4a39-b34c-9ec5bf9a4469"
+    entry_index: 4
+    crs: "EPSG:25833"
+    height_crs: "EPSG:7837"
+    format: tif
+    void_rule: {value: 0.0, min_area_m2: 10000}
+    nodata_actual: -9999.0
+    tile_km: 2
+    bytes_per_tile: 16024498
+    licence: "CC BY 4.0 (GeoBasis-DE/M-V)"
+    note: "The other versions of the feed are pictures and contain no heights."
+
+  HH:
+    name: Hamburg
+    mode: bulk
+    crs: "EPSG:25832"
+    height_crs: "EPSG:7837"
+    format: tif
+    archive: zip
+    nodata_actual: -9999.0
+    nodata_repair: true
+    licence: "DL-DE/BY-2.0 (LGV Hamburg)"
+    files:
+      - url: "https://archiv.transparenz.hamburg.de/hmbtgarchive/HMDK/dgm1_hh_2022-04-30_243830_snap_2.zip"
+        name: dgm1_hh_2022.zip
+        bytes: 1364773543
+        epoch: 2022
+
+  HB:
+    name: Bremen
+    mode: bulk
+    crs: "EPSG:25832"
+    height_crs: "EPSG:7837"
+    format: xyz
+    archive: zip
+    nodata_actual: -9999.0
+    licence: "CC BY 4.0 (LGV Bremen)"
+    files:
+      - url: "https://gdi2.geo.bremen.de/inspire/download/DGM/data/Gitternetz_DGM1_2017_HB_ASCII_XYZ.zip"
+        name: dgm1_hb_bremen_2017.zip
+        bytes: 1088588635
+        epoch: 2017
+      - url: "https://gdi2.geo.bremen.de/inspire/download/DGM/data/Gitternetz_DGM1_2015_BHV_ASCII_XYZ.zip"
+        name: dgm1_hb_bremerhaven_2015.zip
+        bytes: 607227601
+        epoch: 2015

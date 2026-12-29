@@ -1,0 +1,48 @@
+name: slr
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+
+  # Raster / vector core
+  - gdal
+  - rasterio
+  - rioxarray
+  - xarray
+  - netcdf4             # AR6 sea-level projections are netCDF
+  - h5netcdf
+  - geopandas
+  - shapely
+  - pyproj
+  - fiona
+  - pyogrio
+
+  # Analysis
+  # OpenBLAS, not MKL: conda-forge MKL 2026 paired with llvm-openmp on Windows crashes the
+  # interpreter on any LAPACK call (fatal 0xc06d007f, e.g. inside rasterio's ds.index).
+  - libblas=*=*openblas
+  - numpy
+  - scipy
+  - pandas
+  - scikit-image        # connected components / flood fill
+  - networkx
+  - osmnx               # routable network from OSM
+  - rasterstats
+
+  # Config / IO
+  - pyyaml
+  - tqdm
+
+  # Plotting
+  - matplotlib
+  - contextily
+  - mapclassify
+
+  # Dev
+  - jupyterlab
+  - ipykernel
+  - ruff
+  - pytest
+  - pip
+  - pip:
+      - -e .

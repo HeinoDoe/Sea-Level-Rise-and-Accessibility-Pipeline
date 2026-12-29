@@ -1,0 +1,20 @@
+# Caddy is the web server. It sends the page, the finished map tiles and the background map to the
+# browser. Requests for tiles that are drawn on demand (/dyn/) go to the Python map server.
+#
+# SITE_ADDRESS is set in deploy/.env. ":80" means plain HTTP. With a domain name, Caddy gets the
+# HTTPS certificate by itself (ports 80 and 443 must be open).
+{$SITE_ADDRESS::80} {
+	@text path / *.html *.js *.css *.json *.geojson
+	encode @text zstd gzip
+
+	# The browser asks each time whether a file has changed, so updates are visible at once.
+	header Cache-Control "no-cache"
+
+	handle /dyn/* {
+		reverse_proxy atlas:8766
+	}
+	handle {
+		root * /srv/atlas
+		file_server
+	}
+}
